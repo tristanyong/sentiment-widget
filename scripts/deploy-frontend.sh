@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 echo $S3_BUCKET
-BUCKET=dz-front-end
-DISTRIBUTION_ID=E3S0X65DXKUIJ3
+BUCKET=${"your backID"}
+DISTRIBUTION_ID=${"your cloudfront ID"}
 
 echo "→ Syncing frontend/dist to s3://$BUCKET"
 aws s3 sync frontend/dist s3://$BUCKET --delete

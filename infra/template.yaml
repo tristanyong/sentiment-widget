@@ -1,0 +1,153 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Sentiment Widget — Lambda + API Gateway + DynamoDB
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 10
+    Environment:
+      Variables:
+        DYNAMO_TABLE: !Ref SubmissionsTable
+        USERS_TABLE: !Ref UsersTable
+        API_KEY: !Sub "{{resolve:ssm:/sentiment-widget/api-key}}"
+        STORAGE_STRATEGY: !Sub "{{resolve:ssm:/sentiment-widget/storage-strategy}}"
+  Api:
+    Cors:
+      AllowMethods: "'GET,POST,OPTIONS'"
+      AllowHeaders: "'Content-Type,Authorization,X-Api-Key'"
+      AllowOrigin: "'*'"
+
+Resources:
+  # ─── CORS Gateway Responses ───────────────────────────────────
+  GatewayResponse4XX:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref ServerlessRestApi
+      ResponseType: DEFAULT_4XX
+      ResponseParameters:
+        gatewayresponse.header.Access-Control-Allow-Origin: "'*'"
+        gatewayresponse.header.Access-Control-Allow-Headers: "'Content-Type,Authorization,X-Api-Key'"
+        gatewayresponse.header.Access-Control-Allow-Methods: "'GET,POST,OPTIONS'"
+
+  GatewayResponse5XX:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref ServerlessRestApi
+      ResponseType: DEFAULT_5XX
+      ResponseParameters:
+        gatewayresponse.header.Access-Control-Allow-Origin: "'*'"
+        gatewayresponse.header.Access-Control-Allow-Headers: "'Content-Type,Authorization,X-Api-Key'"
+        gatewayresponse.header.Access-Control-Allow-Methods: "'GET,POST,OPTIONS'"
+
+  # ─── DynamoDB: Submissions ────────────────────────────────────
+  SubmissionsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: sentiments
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: sentimentID
+          AttributeType: S
+      KeySchema:
+        - AttributeName: sentimentID
+          KeyType: HASH
+
+  # ─── DynamoDB: Users ──────────────────────────────────────────
+  UsersTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: sentiment-users
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userID
+          AttributeType: S
+        - AttributeName: username
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userID
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: username-index
+          KeySchema:
+            - AttributeName: username
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+  # ─── Lambda: POST /api/login ──────────────────────────────────
+  LoginFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend.zip    # ← point to zip file
+      Handler: backend/handlers/login.handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref UsersTable
+      Events:
+        LoginApi:
+          Type: Api
+          Properties:
+            Path: /api/login
+            Method: post
+    Metadata:
+      BuildMethod: nodejs20.x
+
+  # ─── Lambda: POST /api/logout ─────────────────────────────────
+  LogoutFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend.zip    # ← point to zip file
+      Handler: backend/handlers/login.handler
+      Events:
+        LogoutApi:
+          Type: Api
+          Properties:
+            Path: /api/logout
+            Method: post
+    Metadata:
+      BuildMethod: nodejs20.x
+
+  # ─── Lambda: POST /api/submit ─────────────────────────────────
+  SubmitFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend.zip    # ← point to zip file
+      Handler: backend/handlers/submit.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SubmissionsTable
+      Events:
+        SubmitApi:
+          Type: Api
+          Properties:
+            Path: /api/submit
+            Method: post
+    Metadata:
+      BuildMethod: nodejs20.x
+
+  # ─── Lambda: GET /api/summary ─────────────────────────────────
+  SummaryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend.zip    # ← point to zip file
+      Handler: backend/handlers/summary.handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref SubmissionsTable
+      Events:
+        SummaryApi:
+          Type: Api
+          Properties:
+            Path: /api/summary
+            Method: get
+    Metadata:
+      BuildMethod: nodejs20.x
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod"

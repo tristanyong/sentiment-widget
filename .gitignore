@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+!frontend/.env.development
+frontend/.env.production
+!backend/.env.development
+backend/sam-env.json
+.aws-sam/
+*.local
+# .gitignore
+backend.zip

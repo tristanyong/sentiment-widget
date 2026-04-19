@@ -1,0 +1,17 @@
+{
+  "name": "sentiment-widget",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && sam local start-api --template ../infra/template.yaml --env-vars sam-env.json",
+    "dev:backend:env": "cp backend/sam-env.example.json backend/sam-env.json",
+    "build": "cd frontend && npm run build",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test": "npm run test:unit && npm run test:e2e",
+    "deploy": "npm run build && sh scripts/deploy-frontend.sh && sh scripts/deploy-backend.sh"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "LoginFunction": {
+    "Variables": {
+      "AUTH_ENABLED": "false",
+      "STORAGE_STRATEGY": "memory",
+      "API_KEY": "CHANGE_ME",
+      "AWS_REGION": "ap-southeast-1",
+      "DYNAMO_TABLE": "sentiments",
+      "USERS_TABLE": "sentiment-users"
+    }
+  },
+  "LogoutFunction": {
+    "Variables": {
+      "AUTH_ENABLED": "false",
+      "STORAGE_STRATEGY": "memory",
+      "API_KEY": "CHANGE_ME",
+      "AWS_REGION": "ap-southeast-1",
+      "DYNAMO_TABLE": "sentiments",
+      "USERS_TABLE": "sentiment-users"
+    }
+  },
+  "SubmitFunction": {
+    "Variables": {
+      "AUTH_ENABLED": "false",
+      "STORAGE_STRATEGY": "memory",
+      "API_KEY": "CHANGE_ME",
+      "AWS_REGION": "ap-southeast-1",
+      "DYNAMO_TABLE": "sentiments",
+      "USERS_TABLE": "sentiment-users"
+    }
+  },
+  "SummaryFunction": {
+    "Variables": {
+      "AUTH_ENABLED": "false",
+      "STORAGE_STRATEGY": "memory",
+      "API_KEY": "CHANGE_ME",
+      "AWS_REGION": "ap-southeast-1",
+      "DYNAMO_TABLE": "sentiments",
+      "USERS_TABLE": "sentiment-users"
+    }
+  }
+}
